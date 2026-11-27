@@ -4,12 +4,18 @@ public class Sesion {
 	private String usuario;
 	private String nombre;
 	private Perfil perfil;
-	//Constructor
+	private Long idEmpleado; // id del empleado en la BD (null para invitado y admin)
+	//Constructores
 	public Sesion(String usuario, String nombre, Perfil perfil) {
 		super();
 		this.usuario = usuario;
 		this.nombre = nombre;
 		this.perfil = perfil;
+	}
+
+	public Sesion(String usuario, String nombre, Perfil perfil, Long idEmpleado) {
+		this(usuario, nombre, perfil);
+		this.idEmpleado = idEmpleado;
 	}
 	//getters y setters 
 	public String getUsuario() {
@@ -33,6 +39,13 @@ public class Sesion {
 
 	public void setPerfil(Perfil perfil) {
 		this.perfil = perfil;
+	}
+	public Long getIdEmpleado() {
+		return idEmpleado;
+	}
+
+	public void setIdEmpleado(Long idEmpleado) {
+		this.idEmpleado = idEmpleado;
 	}
 	//metodos
 	public void mostrarSesion() {

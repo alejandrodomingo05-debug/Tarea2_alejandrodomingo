@@ -2,6 +2,9 @@
 -- BASE DE DATOS: clinica_alejandrodomingo  (Tarea 2 - Acceso a Datos)
 -- Se puede importar entera: borra la BD si ya existia y la crea de cero.
 -- =====================================================================
+-- El fichero esta en UTF-8: asi se importan bien las tildes con cualquier cliente
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS clinica_alejandrodomingo;
 CREATE DATABASE clinica_alejandrodomingo CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
 USE clinica_alejandrodomingo;
@@ -167,3 +170,15 @@ INSERT INTO credencial (usuario, password, id_empleado) VALUES
 	('luisdbb', 'miP@ss', 1), ('camila', 'cam1las', 2), ('patrigc', 'patri', 3),
 	('alberto', 'alberto', 4), ('michael', 'Michael_33', 5), ('sonya', 'sonya', 6),
 	('gcasas', 'gcasas', 7);
+
+-- Pacientes de ejemplo. Sus alergias (ids 1 y 2) estan en los ficheros de
+-- src/main/resources/ficheros/alergias (alergia_1.dat, alergia_2.dat...)
+INSERT INTO paciente (id, nombre, fecha_nacimiento, telefono, email, direccion, nif_nie) VALUES
+	(1, 'Marta López Díaz',  '1990-05-14', '611111111', 'marta@correo.com', 'C/ Fruela 10, Oviedo',  '12345678Z'),
+	(2, 'Jorge Martín Ruiz', '1985-11-02', '622222222', 'jorge@correo.com', 'C/ Mon 3, Gijón',       '87654321X');
+
+INSERT INTO historial (n_historial, descripcion, id_paciente) VALUES
+	(1, 'Revisiones periódicas. Sensibilidad dental.', 1),
+	(2, 'Paciente sin antecedentes relevantes.', 2);
+
+INSERT INTO historial_alergia (n_historial, id_alergia) VALUES (1, 1), (1, 2);
