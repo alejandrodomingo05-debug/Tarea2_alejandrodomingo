@@ -33,9 +33,10 @@ public class SesionServicio {
 			return "Ya hay una sesion iniciada. Cierre sesion antes de volver a entrar";
 		}
 		String error = Validador.validarCredencial(usuario, "usuario");
-		if (error == null) {
-			error = Validador.validarCredencial(password, "contraseña");
+		if (error != null) {
+			return error;
 		}
+		error = Validador.validarCredencial(password, "contraseña");
 		if (error != null) {
 			return error;
 		}

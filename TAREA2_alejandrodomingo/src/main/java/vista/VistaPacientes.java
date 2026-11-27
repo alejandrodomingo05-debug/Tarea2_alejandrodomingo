@@ -128,7 +128,7 @@ public class VistaPacientes {
 			return;
 		}
 		String textoFecha = pedirCampo("Fecha de nacimiento (dd/mm/aaaa)",
-				p.getFechaNacimiento().format(Validador.FORMATO_FECHA));
+				p.getFechaNacimiento().format(Validador.formatoFecha));
 		LocalDate fecha = Validador.parsearFecha(textoFecha);
 		if (cancelarSi(Validador.validarFechaNacimiento(fecha))) {
 			return;
@@ -180,7 +180,11 @@ public class VistaPacientes {
 			return;
 		}
 		String error = pacienteServicio.modificar(p);
-		System.out.println(error == null ? "Paciente modificado correctamente" : "No se ha modificado: " + error);
+		if (error == null) {
+			System.out.println("Paciente modificado correctamente");
+		} else {
+			System.out.println("No se ha modificado: " + error);
+		}
 	}
 
 	// CU4B: se filtra por los campos que se rellenen (ninguno, uno o varios)
@@ -206,15 +210,24 @@ public class VistaPacientes {
 
 	// muestra todos los datos del paciente, su historial y sus alergias
 	public static void mostrarPaciente(Paciente p) {
-		System.out.println("Paciente" + (p.getId() != null ? " [id " + p.getId() + "]" : "") + ": " + p.getNombre());
-		System.out.println("   Fecha de nacimiento: " + p.getFechaNacimiento().format(Validador.FORMATO_FECHA));
+		if (p.getId() != null) {
+			System.out.println("Paciente [id " + p.getId() + "]: " + p.getNombre());
+		} else {// todavia no esta guardado
+			System.out.println("Paciente: " + p.getNombre());
+		}
+		System.out.println("   Fecha de nacimiento: " + p.getFechaNacimiento().format(Validador.formatoFecha));
 		System.out.println("   Teléfono: " + p.getTelefono() + "   Email: " + p.getEmail());
 		System.out.println("   NIF/NIE: " + p.getNifNie() + "   Dirección: " + p.getDireccion());
 		Historial h = p.getHistorial();
-		String descripcion = (h.getDescripcion() == null || h.getDescripcion().isEmpty()) ? "(sin descripción)"
-				: h.getDescripcion();
-		System.out.println("   Historial" + (h.getnHistorial() != null ? " nº " + h.getnHistorial() : "") + ": "
-				+ descripcion);
+		String descripcion = h.getDescripcion();
+		if (descripcion == null || descripcion.isEmpty()) {
+			descripcion = "(sin descripción)";
+		}
+		if (h.getnHistorial() != null) {
+			System.out.println("   Historial nº " + h.getnHistorial() + ": " + descripcion);
+		} else {
+			System.out.println("   Historial: " + descripcion);
+		}
 		if (h.getAlergias().isEmpty()) {
 			System.out.println("   Alergias: ninguna");
 		} else {
@@ -237,7 +250,10 @@ public class VistaPacientes {
 		Set<Alergia> elegidas = new LinkedHashSet<>();
 		if (disponibles.isEmpty()) {
 			System.out.println("No hay alergias registradas en el sistema (se pueden crear en Gestión de alergias)");
-			return actuales != null ? actuales : elegidas;
+			if (actuales != null) {
+				return actuales;
+			}
+			return elegidas;
 		}
 		System.out.println("Alergias registradas:");
 		for (Alergia a : disponibles) {
@@ -292,8 +308,14 @@ public class VistaPacientes {
 
 	// pide un dato mostrando el actual entre corchetes; Enter = dejar el actual
 	private static String pedirCampo(String campo, String actual) {
-		String texto = Teclado.leerTexto(campo + " [" + (actual == null ? "" : actual) + "]:");
-		return texto.isEmpty() ? (actual == null ? "" : actual) : texto;
+		if (actual == null) {
+			actual = "";
+		}
+		String texto = Teclado.leerTexto(campo + " [" + actual + "]:");
+		if (texto.isEmpty()) {// enter = se queda como estaba
+			return actual;
+		}
+		return texto;
 	}
 
 	private static boolean cancelarSi(String error) {

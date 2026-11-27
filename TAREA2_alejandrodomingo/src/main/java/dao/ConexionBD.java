@@ -14,7 +14,7 @@ import java.util.Properties;
 public class ConexionBD {
 
 	// fichero con la url, el usuario y la contraseña de la BD
-	private static final Path RUTA_PROPIEDADES = Paths.get("src/main/resources/db.properties");
+	private static final Path rutaPropiedades = Paths.get("src/main/resources/db.properties");
 
 	// la unica conexion del programa (static: es de la clase, no de cada objeto)
 	private static Connection conexion = null;
@@ -29,7 +29,7 @@ public class ConexionBD {
 			if (conexion == null || conexion.isClosed()) {
 				// 1. leemos los datos de conexion del fichero de propiedades
 				Properties propiedades = new Properties();
-				try (BufferedReader br = Files.newBufferedReader(RUTA_PROPIEDADES)) {
+				try (BufferedReader br = Files.newBufferedReader(rutaPropiedades)) {
 					propiedades.load(br);
 				}
 				String url = propiedades.getProperty("db.url");

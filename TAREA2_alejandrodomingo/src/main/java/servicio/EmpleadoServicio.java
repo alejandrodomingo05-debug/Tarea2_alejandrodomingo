@@ -34,21 +34,24 @@ public class EmpleadoServicio {
 	// alta del empleado, null si va bien o el error. volvemos a validar todo por si acaso antes de guardar
 	public String alta(Empleado empleado, String usuario, String password) {
 		String error = Validador.validarCredencial(usuario, "usuario");
-		if (error == null) {
-			error = Validador.validarCredencial(password, "contraseña");
+		if (error != null) {
+			return error;
 		}
-		if (error == null && existeUsuario(usuario)) {
-			error = "El usuario '" + usuario + "' ya existe";
+		error = Validador.validarCredencial(password, "contraseña");
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = validarDatosPersonales(empleado);
+		if (existeUsuario(usuario)) {
+			return "El usuario '" + usuario + "' ya existe";
 		}
-		if (error == null && existeNif(empleado.getNifNie())) {
-			error = "Ya hay un empleado con el NIF/NIE " + empleado.getNifNie();
+		error = validarDatosPersonales(empleado);
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = validarDatosPuesto(empleado);
+		if (existeNif(empleado.getNifNie())) {
+			return "Ya hay un empleado con el NIF/NIE " + empleado.getNifNie();
 		}
+		error = validarDatosPuesto(empleado);
 		if (error != null) {
 			return error;
 		}
@@ -68,18 +71,22 @@ public class EmpleadoServicio {
 
 	private String validarDatosPersonales(Empleado e) {
 		String error = Validador.validarTexto(e.getNombre(), "nombre", 100);
-		if (error == null) {
-			error = Validador.validarTelefono(e.getTelefono());
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = Validador.validarEmail(e.getEmail());
+		error = Validador.validarTelefono(e.getTelefono());
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = Validador.validarNif(e.getNifNie());
+		error = Validador.validarEmail(e.getEmail());
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = Validador.validarTexto(e.getDireccion(), "direccion", 150);
+		error = Validador.validarNif(e.getNifNie());
+		if (error != null) {
+			return error;
 		}
+		error = Validador.validarTexto(e.getDireccion(), "direccion", 150);
 		return error;
 	}
 

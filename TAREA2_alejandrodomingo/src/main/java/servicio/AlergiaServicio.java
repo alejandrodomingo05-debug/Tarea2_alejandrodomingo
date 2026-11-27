@@ -33,7 +33,10 @@ public class AlergiaServicio {
 	public static Integer leerDosis(String texto) {
 		try {
 			int dosis = Integer.parseInt(texto.trim());
-			return dosis > 0 ? dosis : null;
+			if (dosis > 0) {
+				return dosis;
+			}
+			return null;
 		} catch (NumberFormatException e) {
 			return null;
 		}
@@ -43,20 +46,22 @@ public class AlergiaServicio {
 	public String guardar(Alergia alergia) {
 		Medicamento m = alergia.getMedicamento();
 		String error = Validador.validarTexto(alergia.getNombre(), "nombre de la alergia", 100);
-		if (error == null) {
-			error = Validador.validarTexto(m.getNombre(), "nombre del medicamento", 100);
-		}
-		if (error == null) {
-			error = Validador.validarTexto(m.getPrincipioActivo(), "principio activo", 100);
-		}
-		if (error == null && m.getDosisMaxDiariaMg() <= 0) {
-			error = "La dosis tiene que ser mayor que 0";
-		}
-		if (error == null && !alergia.getId().equals(m.getId())) {
-			error = "El id de la alergia y el del medicamento deben coincidir";
-		}
 		if (error != null) {
 			return error;
+		}
+		error = Validador.validarTexto(m.getNombre(), "nombre del medicamento", 100);
+		if (error != null) {
+			return error;
+		}
+		error = Validador.validarTexto(m.getPrincipioActivo(), "principio activo", 100);
+		if (error != null) {
+			return error;
+		}
+		if (m.getDosisMaxDiariaMg() <= 0) {
+			return "La dosis tiene que ser mayor que 0";
+		}
+		if (!alergia.getId().equals(m.getId())) {
+			return "El id de la alergia y el del medicamento deben coincidir";
 		}
 		if (!alergiaDAO.guardar(alergia)) {
 			return "No se ha podido guardar la alergia";

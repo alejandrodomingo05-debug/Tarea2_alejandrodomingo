@@ -25,7 +25,11 @@ public class PacienteDAO {
 		String sql = "SELECT COUNT(*) FROM paciente WHERE nif_nie = ? AND id <> ?";
 		try (PreparedStatement ps = con.prepareStatement(sql)) {
 			ps.setString(1, nifNie);
-			ps.setLong(2, idExcluir == null ? -1 : idExcluir);// -1 no es el id de nadie
+			if (idExcluir == null) {
+				ps.setLong(2, -1);// -1 no es el id de nadie
+			} else {
+				ps.setLong(2, idExcluir);
+			}
 			try (ResultSet rs = ps.executeQuery()) {
 				rs.next();
 				return rs.getInt(1) > 0;
@@ -126,39 +130,42 @@ public class PacienteDAO {
 
 	// busca un paciente por id, null si no esta
 	public Paciente buscarPorId(Long id) {
-		List<Object> parametros = new ArrayList<>();
-		parametros.add(id);
+		List<String> parametros = new ArrayList<>();
+		parametros.add(String.valueOf(id));
 		List<Paciente> resultado = consultar(" AND p.id = ?", parametros);
-		return resultado.isEmpty() ? null : resultado.get(0);
+		if (resultado.isEmpty()) {
+			return null;
+		}
+		return resultado.get(0);
 	}
 
 	// busca filtrando por los campos que no esten vacios. nombre y email que lo contengan, telefono y nif exactos
 	public List<Paciente> buscar(String nombre, String telefono, String email, String nifNie) {
-		StringBuilder filtros = new StringBuilder();
-		List<Object> parametros = new ArrayList<>();
+		String filtros = "";// cada campo relleno añade su filtro
+		List<String> parametros = new ArrayList<>();
 		if (!nombre.isEmpty()) {
-			filtros.append(" AND p.nombre LIKE ?");
+			filtros += " AND p.nombre LIKE ?";
 			parametros.add("%" + nombre + "%");
 		}
 		if (!telefono.isEmpty()) {
-			filtros.append(" AND p.telefono = ?");
+			filtros += " AND p.telefono = ?";
 			parametros.add(telefono);
 		}
 		if (!email.isEmpty()) {
-			filtros.append(" AND p.email LIKE ?");
+			filtros += " AND p.email LIKE ?";
 			parametros.add("%" + email + "%");
 		}
 		if (!nifNie.isEmpty()) {
-			filtros.append(" AND p.nif_nie = ?");
+			filtros += " AND p.nif_nie = ?";
 			parametros.add(nifNie);
 		}
-		return consultar(filtros.toString(), parametros);
+		return consultar(filtros, parametros);
 	}
 
 	// ----------------------------- metodos privados -----------------------------
 
 	// select de pacientes + historial con los filtros que le pasen
-	private List<Paciente> consultar(String filtros, List<Object> parametros) {
+	private List<Paciente> consultar(String filtros, List<String> parametros) {
 		List<Paciente> pacientes = new ArrayList<>();
 		Connection con = ConexionBD.getConexion();
 		if (con == null) {
@@ -170,7 +177,7 @@ public class PacienteDAO {
 				+ "WHERE 1=1" + filtros + " ORDER BY p.nombre, p.id";
 		try (PreparedStatement ps = con.prepareStatement(sql)) {
 			for (int i = 0; i < parametros.size(); i++) {
-				ps.setObject(i + 1, parametros.get(i));
+				ps.setString(i + 1, parametros.get(i));
 			}
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {

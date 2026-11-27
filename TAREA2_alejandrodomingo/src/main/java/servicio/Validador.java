@@ -9,10 +9,10 @@ import java.time.format.ResolverStyle;
 public class Validador {
 
 	// uuuu en vez de yyyy porque en modo STRICT es lo que pide Java para el año
-	public static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+	public static final DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/uuuu")
 			.withResolverStyle(ResolverStyle.STRICT);// STRICT: el 31/02 da error en vez de pasar al 3 de marzo
 
-	private static final String LETRAS_NIF = "TRWAGMYFPDXBNJZSQVHLCKE";
+	private static final String letrasNif = "TRWAGMYFPDXBNJZSQVHLCKE";
 
 	public static String validarCredencial(String texto, String campo) {// usuario o contraseña
 		if (texto == null || texto.isEmpty()) {
@@ -62,7 +62,7 @@ public class Validador {
 		}
 		// en el NIE la X vale 0, la Y vale 1 y la Z vale 2
 		String numeros = nif.substring(0, 8).replace('X', '0').replace('Y', '1').replace('Z', '2');
-		char letraCorrecta = LETRAS_NIF.charAt(Integer.parseInt(numeros) % 23);
+		char letraCorrecta = letrasNif.charAt(Integer.parseInt(numeros) % 23);
 		if (nif.charAt(8) != letraCorrecta) {
 			return "La letra del NIF/NIE no es correcta";
 		}
@@ -72,7 +72,7 @@ public class Validador {
 	// pasa el texto dd/mm/aaaa a fecha, si no vale devuelve null
 	public static LocalDate parsearFecha(String texto) {
 		try {
-			return LocalDate.parse(texto, FORMATO_FECHA);
+			return LocalDate.parse(texto, formatoFecha);
 		} catch (DateTimeParseException e) {
 			return null;
 		}

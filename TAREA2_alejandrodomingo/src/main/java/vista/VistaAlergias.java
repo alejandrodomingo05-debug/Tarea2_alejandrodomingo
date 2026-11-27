@@ -88,7 +88,11 @@ public class VistaAlergias {
 			return;
 		}
 		String error = alergiaServicio.guardar(alergia);
-		System.out.println(error == null ? "Alergia guardada con id " + id : "No se ha guardado: " + error);
+		if (error == null) {
+			System.out.println("Alergia guardada con id " + id);
+		} else {
+			System.out.println("No se ha guardado: " + error);
+		}
 	}
 
 	public static void editarAlergia() {// CU3C, nunca se cambian los ids
@@ -146,6 +150,10 @@ public class VistaAlergias {
 		m.setPrincipioActivo(principio);
 		m.setDosisMaxDiariaMg(dosis);
 		String error = alergiaServicio.guardar(alergia);// sobrescribe su fichero alergia_<id>.dat
-		System.out.println(error == null ? "Alergia actualizada" : "No se han guardado los cambios: " + error);
+		if (error == null) {
+			System.out.println("Alergia actualizada");
+		} else {
+			System.out.println("No se han guardado los cambios: " + error);
+		}
 	}
 }

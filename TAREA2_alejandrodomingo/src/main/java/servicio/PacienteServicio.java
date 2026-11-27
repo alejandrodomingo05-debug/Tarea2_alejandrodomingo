@@ -23,11 +23,11 @@ public class PacienteServicio {
 	// CU4A: alta. Devuelve null si ha ido bien o el error
 	public String crear(Paciente paciente) {
 		String error = validar(paciente);
-		if (error == null && existeNif(paciente.getNifNie(), null)) {
-			error = "Ya hay un paciente con el NIF/NIE " + paciente.getNifNie();
-		}
 		if (error != null) {
 			return error;
+		}
+		if (existeNif(paciente.getNifNie(), null)) {
+			return "Ya hay un paciente con el NIF/NIE " + paciente.getNifNie();
 		}
 		if (!pacienteDAO.insertar(paciente)) {
 			return "No se ha podido guardar el paciente en la base de datos";
@@ -38,11 +38,11 @@ public class PacienteServicio {
 	// CU4A: modificacion. Devuelve null si ha ido bien o el error
 	public String modificar(Paciente paciente) {
 		String error = validar(paciente);
-		if (error == null && existeNif(paciente.getNifNie(), paciente.getId())) {
-			error = "Ya hay otro paciente con el NIF/NIE " + paciente.getNifNie();
-		}
 		if (error != null) {
 			return error;
+		}
+		if (existeNif(paciente.getNifNie(), paciente.getId())) {
+			return "Ya hay otro paciente con el NIF/NIE " + paciente.getNifNie();
 		}
 		if (!pacienteDAO.actualizar(paciente)) {
 			return "No se han podido guardar los cambios en la base de datos";
@@ -84,35 +84,41 @@ public class PacienteServicio {
 
 	private String validar(Paciente p) {
 		String error = Validador.validarTexto(p.getNombre(), "nombre", 100);
-		if (error == null) {
-			error = Validador.validarFechaNacimiento(p.getFechaNacimiento());
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = Validador.validarTelefono(p.getTelefono());
+		error = Validador.validarFechaNacimiento(p.getFechaNacimiento());
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = Validador.validarEmail(p.getEmail());
+		error = Validador.validarTelefono(p.getTelefono());
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = Validador.validarTexto(p.getDireccion(), "direccion", 150);
+		error = Validador.validarEmail(p.getEmail());
+		if (error != null) {
+			return error;
 		}
-		if (error == null) {
-			error = Validador.validarNif(p.getNifNie());
+		error = Validador.validarTexto(p.getDireccion(), "direccion", 150);
+		if (error != null) {
+			return error;
 		}
-		if (error == null && p.getHistorial() == null) {
-			error = "El paciente debe tener un historial";
+		error = Validador.validarNif(p.getNifNie());
+		if (error != null) {
+			return error;
 		}
-		if (error == null && p.getHistorial().getDescripcion() != null
+		if (p.getHistorial() == null) {
+			return "El paciente debe tener un historial";
+		}
+		if (p.getHistorial().getDescripcion() != null
 				&& p.getHistorial().getDescripcion().length() > 255) {
-			error = "La descripcion del historial no puede tener mas de 255 caracteres";
+			return "La descripcion del historial no puede tener mas de 255 caracteres";
 		}
-		if (error == null) {// todas las alergias tienen que existir en los ficheros
-			for (Alergia a : p.getHistorial().getAlergias()) {
-				if (alergiaDAO.buscar(a.getId()) == null) {
-					return "No existe ninguna alergia con id " + a.getId();
-				}
+		for (Alergia a : p.getHistorial().getAlergias()) {// todas las alergias tienen que existir en los ficheros
+			if (alergiaDAO.buscar(a.getId()) == null) {
+				return "No existe ninguna alergia con id " + a.getId();
 			}
 		}
-		return error;
+		return null;
 	}
 }
